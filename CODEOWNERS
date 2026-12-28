@@ -1,0 +1,9 @@
+# Xgo Offline AI Starter — code ownership
+# All changes require review and approval from the owner (moelzy).
+# Ask first, pull request only, moelzy merges. See CONTRIBUTING.md.
+
+* @mrj101-dotcom
+/index.html @mrj101-dotcom
+/test.js @mrj101-dotcom
+/README.md @mrj101-dotcom
+/LICENSE @mrj101-dotcom

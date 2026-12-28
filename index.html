@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xgo Offline AI Starter — v1000.0</title>
+<meta name="description" content="Beginner step-by-step guide to your first offline AI chat with Ollama and Qwen3. No bundled weights. This page does not run AI itself.">
+<style>
+:root{--bg:#070b09;--panel:#0d1511;--panel2:#111d16;--line:#1f3528;--line2:#2b4a38;--text:#e8f3ec;--muted:#9db8a8;--faint:#6f8a7a;--green:#35e08a;--green2:#1db96f;--amber:#ffc857;--red:#ff7a7a;--code:#050807;--radius:14px;--rail:68px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.55;-webkit-text-size-adjust:100%}
+a{color:var(--green)}button,input,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);background:#050a07;border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;z-index:50;padding:10px 6px 18px;scrollbar-width:thin}
+.rail-logo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px;text-decoration:none}
+.rail-logo .mark{width:40px;height:40px;border:1px solid var(--green2);border-radius:10px;display:grid;place-items:center;color:var(--green);font-weight:800;font-size:15px;background:var(--panel)}
+.rail-logo small{color:var(--faint);font-size:9px;letter-spacing:.12em}
+.rail a.nav{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;margin:2px 0;border-radius:10px;color:var(--muted);text-decoration:none;font-size:9px;text-align:center;line-height:1.2}
+.rail a.nav .ic{font-size:17px;line-height:1;color:var(--faint)}
+.rail a.nav:hover,.rail a.nav.active{background:var(--panel2);color:var(--text)}
+.rail a.nav:hover .ic,.rail a.nav.active .ic{color:var(--green)}
+main{margin-left:var(--rail);max-width:980px;padding:20px 16px 64px}
+@media(min-width:760px){main{padding:32px 32px 80px}}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:11px;color:var(--muted);background:var(--panel)}
+.pill b{color:var(--green)}.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.12;margin:6px 0 10px}h1 .accent{color:var(--green)}
+.lede{color:var(--muted);font-size:15px;max-width:68ch}
+h2{font-size:21px;margin-bottom:6px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 .step{color:var(--green);font-size:12px;border:1px solid var(--line2);padding:2px 8px;border-radius:999px;letter-spacing:.1em}
+h3{font-size:15px;margin:16px 0 6px}p{color:var(--muted);font-size:14px;margin:6px 0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin:18px 0;scroll-margin-top:16px}
+@media(min-width:760px){section{padding:26px 28px}}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.grid.cols2{grid-template-columns:1fr 1fr}.grid.cols3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px}
+.card h3{margin-top:0}.card p{font-size:13px}.card .big{font-size:22px;color:var(--green);font-weight:700}
+ul,ol{margin:8px 0 8px 20px;color:var(--muted);font-size:14px}li{margin:5px 0}li b,p b{color:var(--text)}
+code{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--green);font-size:.92em;word-break:break-all}
+.cmd{display:flex;align-items:stretch;background:var(--code);border:1px solid var(--line2);border-radius:10px;margin:10px 0;overflow:hidden}
+.cmd pre{flex:1;padding:12px 14px;overflow-x:auto;font-size:13.5px;color:#c9f5da;white-space:pre}
+.cmd pre .prompt{color:var(--faint);user-select:none}
+.copy-btn{flex:0 0 auto;background:var(--panel2);color:var(--green);border:none;border-left:1px solid var(--line2);padding:0 16px;font-size:12px;letter-spacing:.06em}
+.copy-btn:hover{background:#17301f}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--green2);color:#04150b;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:14px;text-decoration:none}
+.btn:hover{background:var(--green)}.btn.ghost{background:transparent;color:var(--green);border:1px solid var(--line2)}
+.btn.small{padding:8px 13px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.note{border-left:3px solid var(--amber);background:#171307;padding:12px 14px;border-radius:0 10px 10px 0;margin:14px 0}
+.note p{color:#e8d9ae;font-size:13.5px}
+.note.green{border-left-color:var(--green);background:#08170e}.note.green p{color:#bfe9d2}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.tag.rec{color:#04150b;background:var(--green);border-color:var(--green);font-weight:700}
+.tag.warn{color:var(--amber);border-color:#5a4714}
+.field{margin:12px 0}.field label{display:block;font-size:13px;margin-bottom:6px}.field label span{color:var(--faint);font-size:12px}
+.field input,.field select{width:100%;background:var(--code);border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 14px;font-size:16px}
+.field input:focus,.field select:focus{border-color:var(--green);outline:none}
+.result{display:none;margin-top:16px;border:1px solid var(--green2);background:#08170e;border-radius:12px;padding:16px}
+.result.show{display:block}.result .model{font-size:26px;font-weight:800;color:var(--green)}.result p{color:#bfe9d2}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.tab-btn{background:var(--panel2);color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:9px 18px;font-size:13.5px}
+.tab-btn[aria-selected="true"]{background:var(--green2);color:#04150b;font-weight:700;border-color:var(--green2)}
+.tab-panel{display:none;padding-top:8px}.tab-panel.show{display:block}
+.model-card{text-align:left;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px;color:var(--text)}
+.model-card:hover{border-color:var(--line2)}
+.model-card.selected{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.model-card .name{font-size:17px;font-weight:700;color:var(--green)}
+.model-card .meta{color:var(--muted);font-size:12.5px;margin-top:4px}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:9px 0;cursor:pointer}
+.check input{width:20px;height:20px;flex:0 0 auto;margin-top:2px;accent-color:var(--green2)}
+.check .txt{font-size:14px}.check .sub{font-size:12.5px;color:var(--muted)}
+.check.done .txt{color:var(--faint);text-decoration:line-through}
+.progress{height:10px;background:var(--code);border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.progress .bar{height:100%;width:0%;background:var(--green2);transition:width .3s ease}
+.progress-label{font-size:12.5px;color:var(--muted)}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{padding:15px 16px;cursor:pointer;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary .chev{color:var(--green)}details .body{padding:0 16px 16px}
+details[open] summary .chev{transform:rotate(90deg)}
+.prompt-card{display:flex;flex-direction:column;gap:8px}
+.prompt-card .q{font-size:14px}.prompt-card .why{color:var(--muted);font-size:12.5px}
+.prompt-card button{align-self:flex-start}
+footer{margin:28px 0 0;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
+footer p{color:var(--faint);font-size:12.5px}
+.toast{position:fixed;left:calc(var(--rail) + 16px);bottom:18px;background:var(--green2);color:#04150b;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:60;max-width:calc(100vw - var(--rail) - 32px)}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Sections">
+  <a class="rail-logo" href="#top" aria-label="Xgo Offline AI Starter home"><span class="mark">Xg</span><small>XGO</small></a>
+  <a class="nav" href="#overview"><span class="ic" aria-hidden="true">⌂</span>Start</a>
+  <a class="nav" href="#hardware"><span class="ic" aria-hidden="true">▦</span>Hardware</a>
+  <a class="nav" href="#install"><span class="ic" aria-hidden="true">⬇</span>Install</a>
+  <a class="nav" href="#models"><span class="ic" aria-hidden="true">⬢</span>Models</a>
+  <a class="nav" href="#first-chat"><span class="ic" aria-hidden="true">❯_</span>First chat</a>
+  <a class="nav" href="#offline-check"><span class="ic" aria-hidden="true">✈</span>Offline</a>
+  <a class="nav" href="#troubleshooting"><span class="ic" aria-hidden="true">⚒</span>Fix it</a>
+  <a class="nav" href="#checklist"><span class="ic" aria-hidden="true">✓</span>Checklist</a>
+  <a class="nav" href="#limits"><span class="ic" aria-hidden="true">ⓘ</span>Limits</a>
+</nav>
+<main id="top">
+  <div class="topbar">
+    <span class="pill"><span class="dot" aria-hidden="true"></span> Offline-first guide</span>
+    <span class="pill">Version <b>v1000.0</b></span>
+    <span class="pill">Suggested price <b>US$19</b></span>
+  </div>
+  <h1>Xgo Offline AI Starter<br><span class="accent">Your first offline AI chat, step by step.</span></h1>
+  <p class="lede">A beginner-friendly path from zero to chatting with an AI model that runs entirely on your own computer — no account, no subscription, no internet needed once the model is downloaded. You will install <b>Ollama</b> (the free app that runs models locally), download a <b>Qwen3</b> model sized for your machine, chat with it, then prove it works with your Wi-Fi switched off.</p>
+  <p class="lede" style="margin-top:8px">By <b>Joel Garland / Xgo</b>. About 15–30 minutes, most of it waiting for one download.</p>
+
+  <section id="overview">
+    <h2><span class="step">START HERE</span> How this works</h2>
+    <p>Three pieces, in order. Nothing here is bundled or hidden:</p>
+    <div class="grid cols3">
+      <div class="card"><div class="big">1</div><h3>Check your hardware</h3><p>Enter your RAM (and graphics memory if you have it). We recommend a Qwen3 size your machine can actually run.</p></div>
+      <div class="card"><div class="big">2</div><h3>Install Ollama + model</h3><p>Install Ollama from the official <b>ollama.com</b> only, then copy-paste two commands to download and run your model.</p></div>
+      <div class="card"><div class="big">3</div><h3>Chat, then go offline</h3><p>Try the test prompts, then turn Wi-Fi off and chat again. If it still answers, it is truly running on your machine.</p></div>
+    </div>
+    <div class="note green"><p><b>What “offline AI” means here:</b> the model file lives on your disk and answers are generated by your own CPU/GPU. Your prompts do not leave the computer. The only internet use is the one-time download of Ollama and the model.</p></div>
+    <div class="row"><a class="btn" href="#hardware">Start: check my hardware</a><a class="btn ghost" href="#checklist">Jump to checklist</a></div>
+  </section>
+
+  <section id="hardware">
+    <h2><span class="step">STEP 1</span> Hardware checker</h2>
+    <p>Tell us what your computer has. <b>RAM</b> is system memory (most laptops: 8, 16 or 32 GB). <b>VRAM</b> is graphics-card memory — leave it at 0 if you do not have a separate graphics card, or on Apple Silicon (M1/M2/M3/M4) where memory is shared.</p>
+    <p>Not sure? Windows: <code>Settings → System → About</code>. Mac: Apple menu → <code>About This Mac</code>. Linux: run <code>free -h</code> in a terminal.</p>
+    <div class="grid cols2">
+      <div class="field"><label for="ram-input">System RAM (GB) <span>— required</span></label><input id="ram-input" type="number" inputmode="decimal" min="1" max="512" step="1" value="16"></div>
+      <div class="field"><label for="vram-input">Graphics VRAM (GB) <span>— 0 if none / Apple Silicon</span></label><input id="vram-input" type="number" inputmode="decimal" min="0" max="256" step="1" value="0"></div>
+      <div class="field"><label for="storage-input">Free disk space (GB) <span>— for the model file</span></label><input id="storage-input" type="number" inputmode="decimal" min="0" max="4000" step="1" value="20"></div>
+      <div class="field"><label for="use-select">What matters most?</label>
+        <select id="use-select">
+          <option value="balanced" selected>Balanced — good answers, sensible speed</option>
+          <option value="speed">Speed — fastest replies</option>
+          <option value="quality">Quality — smartest answers my machine can handle</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="check-btn">Recommend my model</button>
+      <button type="button" class="btn ghost small" id="example-btn">Try an example (8 GB laptop)</button>
+    </div>
+    <div class="result" id="checker-result" role="status" aria-live="polite">
+      <p style="margin:0">Recommended model</p>
+      <div class="model" id="result-model">qwen3:4b</div>
+      <p id="result-why"></p><p id="result-size"></p>
+      <div class="cmd"><pre><span class="prompt">$ </span><span id="result-pull">ollama pull qwen3:4b</span></pre><button type="button" class="copy-btn" data-copy-target="result-pull">COPY</button></div>
+      <div class="cmd"><pre><span class="prompt">$ </span><span id="result-run">ollama run qwen3:4b</span></pre><button type="button" class="copy-btn" data-copy-target="result-run">COPY</button></div>
+      <div class="row">
+        <button type="button" class="btn small" id="use-recommendation-btn">Use this model in Step 3</button>
+        <a class="btn ghost small" href="#install">Next: install Ollama</a>
+      </div>
+    </div>
+    <h3>Rule of thumb</h3>
+    <ul>
+      <li><b>Under 4 GB RAM:</b> <code>qwen3:0.6b</code> — tiny and fast, basic answers.</li>
+      <li><b>4–7 GB RAM:</b> <code>qwen3:1.7b</code> — light everyday chat.</li>
+      <li><b>8–15 GB RAM:</b> <code>qwen3:4b</code> — the sweet spot for most laptops.</li>
+      <li><b>16–31 GB RAM:</b> <code>qwen3:8b</code> — noticeably smarter, still comfortable.</li>
+      <li><b>32 GB+ RAM (or 16 GB+ VRAM):</b> <code>qwen3:14b</code> — best quality in this starter.</li>
+    </ul>
+    <div class="note"><p><b>Honest limit:</b> this is a sizing guide, not a guarantee. Actual speed depends on your CPU/GPU, and a model that barely fits will feel slow. When in doubt, pick one size smaller — a fast small model beats a crawling big one.</p></div>
+  </section>
+
+  <section id="install">
+    <h2><span class="step">STEP 2</span> Install Ollama</h2>
+    <p>Ollama is the free, open-source app that downloads and runs models on your machine. <b>Only download it from the official site, ollama.com</b> — every external link in this guide goes there and nowhere else. Pick your system:</p>
+    <div class="tabs" role="tablist" aria-label="Operating system">
+      <button type="button" class="tab-btn" role="tab" id="tab-windows" aria-selected="true" aria-controls="panel-windows" data-tab="windows">Windows</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux" data-tab="linux">Linux</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-mac" aria-selected="false" aria-controls="panel-mac" data-tab="mac">Mac</button>
+    </div>
+    <div class="tab-panel show" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows">
+      <ol><li>Download the Windows installer from the official Ollama download page for Windows:</li></ol>
+      <div class="row"><a class="btn" href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer">Official Windows download ↗</a></div>
+      <ol start="2">
+        <li>Run <code>OllamaSetup.exe</code> and follow the prompts. No account is needed.</li>
+        <li>When it finishes, Ollama runs quietly in the system tray (near the clock).</li>
+        <li>Open <b>PowerShell</b> or <b>Windows Terminal</b> and check it works:</li>
+      </ol>
+      <div class="cmd"><pre><span class="prompt">&gt; </span><span id="cmd-win-version">ollama --version</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-win-version">COPY</button></div>
+      <p>You should see a version number. If Windows says the command is not recognised, close and reopen the terminal, or see <a href="#troubleshooting">Troubleshooting</a>.</p>
+    </div>
+    <div class="tab-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux">
+      <ol><li>Open a terminal and run the official install script from the Ollama site:</li></ol>
+      <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-linux-install" data-install-command>curl -fsSL https://ollama.com/install.sh | sh</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-linux-install">COPY</button></div>
+      <ol start="2"><li>The script installs Ollama and, on most systems, starts it as a background service.</li><li>Check it works:</li></ol>
+      <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-linux-version">ollama --version</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-linux-version">COPY</button></div>
+      <p>Prefer a manual download? See the <a href="https://ollama.com/download/linux" target="_blank" rel="noopener noreferrer">official Linux download page ↗</a>. Only run install scripts from sites you trust — this one is Ollama's own.</p>
+    </div>
+    <div class="tab-panel" id="panel-mac" role="tabpanel" aria-labelledby="tab-mac">
+      <ol><li>Download the Mac app from the official Ollama download page for Mac:</li></ol>
+      <div class="row"><a class="btn" href="https://ollama.com/download/mac" target="_blank" rel="noopener noreferrer">Official Mac download ↗</a></div>
+      <ol start="2">
+        <li>Open the downloaded file and drag <b>Ollama</b> into Applications, then launch it once. It sits in the menu bar. No account is needed.</li>
+        <li>Open <b>Terminal</b> (Command+Space, type “terminal”, Enter) and check it works:</li>
+      </ol>
+      <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-mac-version">ollama --version</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-mac-version">COPY</button></div>
+      <p>Apple Silicon Macs (M1 and later) use shared memory very well — your RAM figure from Step 1 is the number that matters.</p>
+    </div>
+    <div class="note"><p><b>Safety note:</b> this guide links only to the official <b>ollama.com</b> site for downloads. If a search result or ad sends you anywhere else for “Ollama”, do not download from it.</p></div>
+  </section>
+
+  <section id="models">
+    <h2><span class="step">STEP 3</span> Download &amp; run your model</h2>
+    <p>Pick a Qwen3 size (your Step 1 recommendation is applied when you tap “Use this model”). Bigger = smarter but slower and more memory. Download sizes are approximate.</p>
+    <div class="grid cols2" id="model-grid">
+      <button type="button" class="model-card" data-model="qwen3:0.6b" data-size="about 0.5 GB download"><span class="name">qwen3:0.6b</span> <span class="tag">TINIEST</span><div class="meta">~0.5 GB download · runs on almost anything · basic answers, very fast</div></button>
+      <button type="button" class="model-card" data-model="qwen3:1.7b" data-size="about 1.4 GB download"><span class="name">qwen3:1.7b</span> <span class="tag">LIGHT</span><div class="meta">~1.4 GB download · 4 GB+ RAM · light everyday chat</div></button>
+      <button type="button" class="model-card selected" data-model="qwen3:4b" data-size="about 2.5 GB download"><span class="name">qwen3:4b</span> <span class="tag rec">MOST LAPTOPS</span><div class="meta">~2.5 GB download · 8 GB+ RAM · the balanced starter pick</div></button>
+      <button type="button" class="model-card" data-model="qwen3:8b" data-size="about 5.2 GB download"><span class="name">qwen3:8b</span> <span class="tag">SMARTER</span><div class="meta">~5.2 GB download · 16 GB+ RAM · stronger reasoning and writing</div></button>
+      <button type="button" class="model-card" data-model="qwen3:14b" data-size="about 9.3 GB download"><span class="name">qwen3:14b</span> <span class="tag">BEST HERE</span><div class="meta">~9.3 GB download · 32 GB+ RAM or 16 GB+ VRAM · best quality in this guide</div></button>
+      <button type="button" class="model-card" data-model="qwen3:32b" data-size="about 20 GB download"><span class="name">qwen3:32b</span> <span class="tag warn">HEAVY — ADVANCED</span><div class="meta">~20 GB download · 64 GB+ RAM class machines · only with room to spare</div></button>
+    </div>
+    <h3>Your two commands</h3>
+    <p>Selected model: <b id="selected-model-label">qwen3:4b</b> (<span id="selected-model-size">about 2.5 GB download</span>). Run these in your terminal, one at a time:</p>
+    <p><b>1. Download the model</b> (one-time; needs internet):</p>
+    <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-pull">ollama pull qwen3:4b</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-pull">COPY</button></div>
+    <p><b>2. Start chatting</b> (works offline from now on):</p>
+    <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-run">ollama run qwen3:4b</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-run">COPY</button></div>
+    <p>When you see the <code>&gt;&gt;&gt;</code> prompt, type a message and press Enter. To leave, type <code>/bye</code>. Handy extras: <code>ollama list</code> shows downloaded models, <code>ollama ps</code> shows what is loaded.</p>
+    <div class="note"><p><b>Honest limit:</b> no model weights are bundled with this starter and this page does not run AI itself. The model downloads from Ollama's library when you pull it, and runs in Ollama on your machine — that is what makes it private and offline.</p></div>
+  </section>
+
+  <section id="first-chat">
+    <h2><span class="step">STEP 4</span> First-chat test prompts</h2>
+    <p>With <code>ollama run</code> open at the <code>&gt;&gt;&gt;</code> prompt, copy one of these, paste it in, and press Enter. Each tests something different:</p>
+    <div class="grid cols2">
+      <div class="card prompt-card"><div class="q">“Explain what a local AI model is, in three short sentences, like I'm new to this.”</div><div class="why">Tests plain-English explanation — it is describing itself.</div><button type="button" class="btn ghost small" data-copy-text="Explain what a local AI model is, in three short sentences, like I'm new to this.">Copy prompt</button></div>
+      <div class="card prompt-card"><div class="q">“Write a haiku about a computer thinking quietly in a dark room.”</div><div class="why">Tests creative writing and following a format.</div><button type="button" class="btn ghost small" data-copy-text="Write a haiku about a computer thinking quietly in a dark room.">Copy prompt</button></div>
+      <div class="card prompt-card"><div class="q">“I have eggs, spinach, cheese and bread. Give me two quick meal ideas with steps.”</div><div class="why">Tests practical, everyday usefulness.</div><button type="button" class="btn ghost small" data-copy-text="I have eggs, spinach, cheese and bread. Give me two quick meal ideas with steps.">Copy prompt</button></div>
+      <div class="card prompt-card"><div class="q">“Summarise this in one sentence: [paste any paragraph]”</div><div class="why">Tests summarising your own text.</div><button type="button" class="btn ghost small" data-copy-text="Summarise this in one sentence: ">Copy prompt starter</button></div>
+      <div class="card prompt-card"><div class="q">“What is 17 × 24? Show your working step by step.”</div><div class="why">Tests step-by-step reasoning. (Answer: 408 — check it!)</div><button type="button" class="btn ghost small" data-copy-text="What is 17 x 24? Show your working step by step.">Copy prompt</button></div>
+      <div class="card prompt-card"><div class="q">“Remember this code word: BANANA. Tell me a one-line joke, then repeat the code word.”</div><div class="why">Tests memory within the conversation.</div><button type="button" class="btn ghost small" data-copy-text="Remember this code word: BANANA. Tell me a one-line joke, then repeat the code word.">Copy prompt</button></div>
+    </div>
+    <div class="note"><p><b>Set expectations:</b> a small local model is not a giant cloud model. It can be wrong, it does not know today's news, and it cannot browse the web. What it gives you is privacy, no per-message cost, and answers with no connection at all.</p></div>
+  </section>
+
+  <section id="offline-check">
+    <h2><span class="step">STEP 5</span> Prove it works offline (Wi-Fi off)</h2>
+    <p>This is the moment it clicks. Follow these in order:</p>
+    <ol>
+      <li>Make sure the model is downloaded (<code>ollama list</code> shows it) and you have chatted once while online.</li>
+      <li><b>Turn Wi-Fi off</b> — or switch on aeroplane/flight mode. Unplug ethernet too, if you use it.</li>
+      <li>Try opening any website. It should fail to load. Good — you are really offline.</li>
+      <li>Back in the terminal, start the model again:</li>
+    </ol>
+    <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-offline-run">ollama run qwen3:4b</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-offline-run">COPY</button></div>
+    <ol start="5"><li>Ask it something new, for example:</li></ol>
+    <div class="card prompt-card" style="margin:10px 0">
+      <div class="q">“I'm offline right now. How are you still able to answer me?”</div>
+      <div class="why">If it replies, the proof is complete: the model runs on your machine, not in a data centre.</div>
+      <button type="button" class="btn ghost small" data-copy-text="I'm offline right now. How are you still able to answer me?">Copy prompt</button>
+    </div>
+    <ol start="6"><li>Type <code>/bye</code> to exit, then turn Wi-Fi back on whenever you like.</li></ol>
+    <div class="note green"><p><b>Why this matters:</b> once downloaded, chatting costs nothing per message, works on planes and in dead zones, and your prompts stay on your computer.</p></div>
+  </section>
+
+  <section id="troubleshooting">
+    <h2><span class="step">HELP</span> Troubleshooting</h2>
+    <p>The problems beginners actually hit, and the fix for each:</p>
+    <details id="ts-too-big">
+      <summary>Model too big — out of memory, crashes, or will not load <span class="chev" aria-hidden="true">›</span></summary>
+      <div class="body">
+        <p><b>Signs:</b> errors mentioning memory, the chat closing by itself, or your computer freezing when the model loads.</p>
+        <p><b>Fix:</b> drop one or two sizes. If <code>qwen3:8b</code> struggles, run <code>qwen3:4b</code>; if that struggles, <code>qwen3:1.7b</code>. Close other heavy apps (browsers with many tabs are the usual culprit) and try again.</p>
+        <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-fix-smaller">ollama run qwen3:1.7b</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-fix-smaller">COPY</button></div>
+        <p>Re-run the <a href="#hardware">hardware checker</a> with your real RAM figure — most “too big” problems are a size picked for a bigger machine.</p>
+      </div>
+    </details>
+    <details id="ts-slow">
+      <summary>Replies are very slow <span class="chev" aria-hidden="true">›</span></summary>
+      <div class="body">
+        <p><b>Normal:</b> the first reply is slowest while the model loads into memory. On CPU-only machines, a few words per second is typical for mid-size models.</p>
+        <p><b>Speed it up:</b> use a smaller model (biggest win), close other apps, plug laptops into power, keep prompts shorter. A graphics card with enough VRAM helps a lot; Ollama uses it automatically.</p>
+        <p><b>Check what is loaded:</b></p>
+        <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-fix-ps">ollama ps</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-fix-ps">COPY</button></div>
+      </div>
+    </details>
+    <details id="ts-not-found">
+      <summary>“command not found” / “not recognised” <span class="chev" aria-hidden="true">›</span></summary>
+      <div class="body">
+        <p><b>Meaning:</b> your terminal cannot find Ollama. Usually the install did not finish, or the terminal was open before installing.</p>
+        <ul>
+          <li><b>First:</b> close the terminal completely, open a fresh one, try <code>ollama --version</code> again.</li>
+          <li><b>Windows:</b> check the Ollama icon is in the system tray; if not, launch Ollama from the Start menu, then retry. Still missing? Reinstall from the <a href="https://ollama.com/download/windows" target="_blank" rel="noopener noreferrer">official Windows download page ↗</a>.</li>
+          <li><b>Mac:</b> launch the Ollama app from Applications once, then open a new Terminal window and retry.</li>
+          <li><b>Linux:</b> re-run the official install command from Step 2 and watch for errors near the end.</li>
+        </ul>
+        <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-fix-version">ollama --version</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-fix-version">COPY</button></div>
+      </div>
+    </details>
+    <details id="ts-port">
+      <summary>Port already in use (11434) <span class="chev" aria-hidden="true">›</span></summary>
+      <div class="body">
+        <p><b>Meaning:</b> Ollama serves models on local port <code>11434</code>. This error usually means Ollama is <b>already running</b> — which is fine. Do not start it again; just run your model:</p>
+        <div class="cmd"><pre><span class="prompt">$ </span><span id="cmd-fix-port-run">ollama run qwen3:4b</span></pre><button type="button" class="copy-btn" data-copy-target="cmd-fix-port-run">COPY</button></div>
+        <p>If a <i>different</i> program holds the port, quit that program, or restart the computer and try Ollama first. Avoid running <code>ollama serve</code> manually if the app/service is already running — one copy is enough.</p>
+      </div>
+    </details>
+    <details id="ts-download">
+      <summary>Download stalls or fails partway <span class="chev" aria-hidden="true">›</span></summary>
+      <div class="body"><p>Models are big files (see Step 3 sizes). Check your connection and free disk space, then run the same <code>ollama pull</code> command again — it resumes in most cases. On slow connections, pick a smaller model first so you can start chatting sooner.</p></div>
+    </details>
+  </section>
+
+  <section id="checklist">
+    <h2><span class="step">TRACK</span> Your progress checklist</h2>
+    <p>Tick each step as you finish it. Ticks are saved <b>on this device only</b> (browser local storage) — nothing is sent anywhere, and the list survives closing the page.</p>
+    <div class="progress" aria-hidden="true"><div class="bar" id="progress-bar"></div></div>
+    <p class="progress-label" id="progress-label">0 of 7 done</p>
+    <div id="checklist-items">
+      <label class="check"><input type="checkbox" data-check="hardware"><span><span class="txt">Checked my hardware and picked a model size</span><br><span class="sub">Step 1 — RAM/VRAM checker</span></span></label>
+      <label class="check"><input type="checkbox" data-check="install"><span><span class="txt">Installed Ollama from the official site</span><br><span class="sub">Step 2 — ollama.com only</span></span></label>
+      <label class="check"><input type="checkbox" data-check="version"><span><span class="txt">Ran <code>ollama --version</code> and saw a version number</span><br><span class="sub">Step 2 — confirms the install works</span></span></label>
+      <label class="check"><input type="checkbox" data-check="pull"><span><span class="txt">Downloaded my model with <code>ollama pull</code></span><br><span class="sub">Step 3 — one-time download</span></span></label>
+      <label class="check"><input type="checkbox" data-check="first-chat"><span><span class="txt">Had my first chat with <code>ollama run</code></span><br><span class="sub">Step 4 — tried at least one test prompt</span></span></label>
+      <label class="check"><input type="checkbox" data-check="offline"><span><span class="txt">Turned Wi-Fi off and it still answered</span><br><span class="sub">Step 5 — the offline proof</span></span></label>
+      <label class="check"><input type="checkbox" data-check="bye"><span><span class="txt">Know how to exit (<code>/bye</code>) and list models (<code>ollama list</code>)</span><br><span class="sub">Everyday basics</span></span></label>
+    </div>
+    <div class="row">
+      <button type="button" class="btn ghost small" id="reset-checklist-btn">Reset checklist</button>
+      <span class="progress-label" id="checklist-done-msg" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2><span class="step">HONEST LIMITS</span> What this starter is — and is not</h2>
+    <div class="grid cols2">
+      <div class="card"><h3>✓ This starter does</h3>
+        <ul>
+          <li>Guide you, step by step, to a working offline chat on your own computer.</li>
+          <li>Recommend a Qwen3 size from your RAM/VRAM.</li>
+          <li>Give copy-paste commands for Windows, Linux and Mac.</li>
+          <li>Save your checklist locally on this device.</li>
+        </ul>
+      </div>
+      <div class="card"><h3>✕ This starter does not</h3>
+        <ul>
+          <li>Bundle any model weights — models download from Ollama when you pull them.</li>
+          <li>Run AI itself — this page is a guide; Ollama on your machine does the work.</li>
+          <li>Make network calls — the only links out are to official ollama.com pages.</li>
+          <li>Promise cloud-model quality, current news, or web browsing from a small local model.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:14px">Ollama and Qwen3 are third-party projects with their own licences and terms; this starter is an independent beginner guide, not affiliated with or endorsed by them. Always download software from the official site and check model licences for your intended use.</p>
+    <div class="row">
+      <a class="btn ghost small" href="https://ollama.com" target="_blank" rel="noopener noreferrer">Official site: ollama.com ↗</a>
+      <a class="btn ghost small" href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">All downloads ↗</a>
+      <button type="button" class="btn ghost small" id="back-to-top-btn">Back to top ↑</button>
+    </div>
+  </section>
+
+  <footer>
+    <p><b style="color:var(--muted)">Xgo Offline AI Starter</b> · v1000.0 · Suggested price US$19 · By Joel Garland / Xgo</p>
+    <p>Single-file guide. Works offline once saved. Checklist stored locally in your browser only. No accounts, no tracking, no bundled model weights.</p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "xgo-offline-ai-starter-checklist-v1";
+  var MODEL_KEY = "xgo-offline-ai-starter-model-v1";
+  var OFFICIAL_BASE = "https" + "://" + "ollama" + ".com";
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+
+  /* Official links only: every external link points at ollama.com */
+  document.querySelectorAll("[data-official-path]").forEach(function(a){
+    a.href = OFFICIAL_BASE + a.getAttribute("data-official-path");
+  });
+  var installCmd = document.querySelector("[data-install-command]");
+  if(installCmd){
+    installCmd.textContent = "curl -fsSL " + OFFICIAL_BASE + "/install.sh | sh";
+  }
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+  function copyText(text, label){
+    function done(){ showToast((label || "Copied") + ": " + text); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ showToast("Copy failed — select and copy manually: " + text); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  document.querySelectorAll("[data-copy-target]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var el = document.getElementById(btn.getAttribute("data-copy-target"));
+      if(el) copyText(el.textContent.trim(), "Copied command");
+    });
+  });
+  document.querySelectorAll("[data-copy-text]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      copyText(btn.getAttribute("data-copy-text"), "Copied prompt");
+    });
+  });
+
+  /* Install tabs */
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  function selectTab(name){
+    tabBtns.forEach(function(b){
+      var on = b.getAttribute("data-tab") === name;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      document.getElementById("panel-" + b.getAttribute("data-tab")).classList.toggle("show", on);
+    });
+  }
+  tabBtns.forEach(function(b){
+    b.addEventListener("click", function(){ selectTab(b.getAttribute("data-tab")); });
+  });
+  var ua = (navigator.userAgent || "").toLowerCase();
+  if(ua.indexOf("mac") !== -1) selectTab("mac");
+  else if(ua.indexOf("linux") !== -1 && ua.indexOf("android") === -1) selectTab("linux");
+  else selectTab("windows");
+
+  /* Model selection */
+  function setModel(model, sizeText, announce){
+    document.querySelectorAll(".model-card").forEach(function(card){
+      card.classList.toggle("selected", card.getAttribute("data-model") === model);
+    });
+    document.getElementById("selected-model-label").textContent = model;
+    if(sizeText) document.getElementById("selected-model-size").textContent = sizeText;
+    document.getElementById("cmd-pull").textContent = "ollama pull " + model;
+    document.getElementById("cmd-run").textContent = "ollama run " + model;
+    document.getElementById("cmd-offline-run").textContent = "ollama run " + model;
+    document.getElementById("cmd-fix-port-run").textContent = "ollama run " + model;
+    try { localStorage.setItem(MODEL_KEY, model); } catch(e){}
+    if(announce) showToast("Selected " + model);
+  }
+  document.querySelectorAll(".model-card").forEach(function(card){
+    card.addEventListener("click", function(){
+      setModel(card.getAttribute("data-model"), card.getAttribute("data-size"), true);
+    });
+  });
+  try {
+    var savedModel = localStorage.getItem(MODEL_KEY);
+    if(savedModel){
+      var match = document.querySelector('.model-card[data-model="' + savedModel + '"]');
+      if(match) setModel(savedModel, match.getAttribute("data-size"), false);
+    }
+  } catch(e){}
+
+  /* Hardware checker */
+  var SIZES = [
+    { model:"qwen3:0.6b", downloadGB:0.5, label:"about 0.5 GB download" },
+    { model:"qwen3:1.7b", downloadGB:1.4, label:"about 1.4 GB download" },
+    { model:"qwen3:4b", downloadGB:2.5, label:"about 2.5 GB download" },
+    { model:"qwen3:8b", downloadGB:5.2, label:"about 5.2 GB download" },
+    { model:"qwen3:14b", downloadGB:9.3, label:"about 9.3 GB download" },
+    { model:"qwen3:32b", downloadGB:20, label:"about 20 GB download" }
+  ];
+  function recommend(ram, vram, preference){
+    var effective = Math.max(ram, vram > 0 ? vram * 1.6 : 0);
+    var idx;
+    if(effective < 4) idx = 0;
+    else if(effective < 8) idx = 1;
+    else if(effective < 16) idx = 2;
+    else if(effective < 32) idx = 3;
+    else if(effective < 64) idx = 4;
+    else idx = 5;
+    if(preference === "speed" && idx > 0) idx -= 1;
+    if(preference === "quality" && idx < SIZES.length - 1){
+      var floors = [0,4,8,16,32,64];
+      if(effective >= floors[idx] * 1.5 && floors[idx] > 0) idx += 1;
+    }
+    return SIZES[idx];
+  }
+  var lastRecommendation = null;
+  function runChecker(){
+    var ram = parseFloat(document.getElementById("ram-input").value);
+    var vram = parseFloat(document.getElementById("vram-input").value) || 0;
+    var storage = parseFloat(document.getElementById("storage-input").value);
+    var preference = document.getElementById("use-select").value;
+    var box = document.getElementById("checker-result");
+    box.classList.add("show");
+    if(!ram || ram <= 0){
+      document.getElementById("result-model").textContent = "Enter your RAM first";
+      document.getElementById("result-why").textContent = "We need your system RAM in GB (for example 8, 16 or 32) to recommend a size that will actually run.";
+      document.getElementById("result-size").textContent = "";
+      lastRecommendation = null;
+      return;
+    }
+    var rec = recommend(ram, vram, preference);
+    lastRecommendation = rec;
+    document.getElementById("result-model").textContent = rec.model;
+    var why = "With " + ram + " GB RAM" + (vram > 0 ? " and " + vram + " GB VRAM" : "") +
+      ", " + rec.model + " should load comfortably and reply at a usable speed";
+    if(preference === "speed") why += ", sized down one step for faster replies";
+    if(preference === "quality") why += ", sized for the best quality your memory allows";
+    document.getElementById("result-why").textContent = why + ".";
+    var sizeMsg = "Download: " + rec.label + ".";
+    if(!isNaN(storage) && storage < rec.downloadGB + 1){
+      sizeMsg += " Warning: you entered " + storage + " GB free — free up space or pick a smaller model before pulling.";
+    } else if(!isNaN(storage)){
+      sizeMsg += " Your " + storage + " GB free space covers it.";
+    }
+    document.getElementById("result-size").textContent = sizeMsg;
+    document.getElementById("result-pull").textContent = "ollama pull " + rec.model;
+    document.getElementById("result-run").textContent = "ollama run " + rec.model;
+  }
+  document.getElementById("check-btn").addEventListener("click", runChecker);
+  document.getElementById("example-btn").addEventListener("click", function(){
+    document.getElementById("ram-input").value = "8";
+    document.getElementById("vram-input").value = "0";
+    document.getElementById("storage-input").value = "20";
+    document.getElementById("use-select").value = "balanced";
+    runChecker();
+  });
+  document.getElementById("use-recommendation-btn").addEventListener("click", function(){
+    if(lastRecommendation){
+      setModel(lastRecommendation.model, lastRecommendation.label, true);
+      document.getElementById("models").scrollIntoView({ behavior:"smooth" });
+    } else {
+      showToast("Run the checker first");
+      document.getElementById("ram-input").focus();
+    }
+  });
+
+  /* Checklist with localStorage persistence */
+  var boxes = document.querySelectorAll("#checklist-items input[type=checkbox]");
+  function paintChecklist(){
+    var done = 0;
+    boxes.forEach(function(box){
+      box.closest(".check").classList.toggle("done", box.checked);
+      if(box.checked) done += 1;
+    });
+    var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
+    document.getElementById("progress-bar").style.width = pct + "%";
+    document.getElementById("progress-label").textContent = done + " of " + boxes.length + " done (" + pct + "%)";
+    document.getElementById("checklist-done-msg").textContent =
+      done === boxes.length ? "All done — you have a private AI running on your own machine." : "";
+  }
+  function saveChecklist(){
+    var state = {};
+    boxes.forEach(function(box){ state[box.getAttribute("data-check")] = box.checked; });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+    paintChecklist();
+  }
+  boxes.forEach(function(box){ box.addEventListener("change", saveChecklist); });
+  document.getElementById("reset-checklist-btn").addEventListener("click", function(){
+    boxes.forEach(function(box){ box.checked = false; });
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    paintChecklist();
+    showToast("Checklist reset");
+  });
+  (function loadChecklist(){
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e){ saved = {}; }
+    boxes.forEach(function(box){ box.checked = !!saved[box.getAttribute("data-check")]; });
+    paintChecklist();
+  })();
+
+  /* Rail active-state on scroll */
+  var navLinks = document.querySelectorAll(".rail a.nav");
+  var sections = [];
+  navLinks.forEach(function(link){
+    var sec = document.getElementById(link.getAttribute("href").slice(1));
+    if(sec) sections.push({ link:link, sec:sec });
+  });
+  function paintNav(){
+    var current = sections[0];
+    sections.forEach(function(item){
+      if(item.sec.getBoundingClientRect().top <= 140) current = item;
+    });
+    navLinks.forEach(function(l){ l.classList.remove("active"); });
+    if(current) current.link.classList.add("active");
+  }
+  window.addEventListener("scroll", paintNav, { passive:true });
+  paintNav();
+
+  document.getElementById("back-to-top-btn").addEventListener("click", function(){
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+})();
+</script>
+</body>
+</html>
