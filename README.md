@@ -1,7 +1,7 @@
 # Xgo Offline AI Starter
 
 **Version:** v1000.0
-**Suggested price:** US$19
+**Suggested price:** A$20/month
 **By:** Joel Garland / Xgo
 
 A beginner-friendly, step-by-step guide to your first offline AI chat. Check your hardware, install Ollama from the official ollama.com site, download a Qwen3 model sized for your machine, chat with it, then prove it works with Wi-Fi switched off.
@@ -43,6 +43,8 @@ Ollama and Qwen3 are third-party projects with their own licences and terms. Thi
 | `CODE_OF_CONDUCT.md` | Community standards |
 | `test.js` | Node test suite (80+ checks): `node test.js` |
 
+Also included in this package: `.editorconfig` · `.gitattributes` · `.github` · `.gitignore` · `404.html` · `CHANGELOG.md` · `PRIVACY.md` · `SECURITY.md` · `SUPPORT.md` — support, privacy, security, licence and GitHub permission files where shown. Ask first / pull request only / only moelzy merges; never send passwords, card details or codes.
+
 ## Testing
 
 ```sh
@@ -54,3 +56,33 @@ No dependencies; uses only Node's built-in `fs` and `path`.
 ## Licence
 
 All Rights Reserved. Copyright (c) Joel Garland / Xgo. See `LICENSE`.
+
+## 👑 Subscribe — A$20/month (Stripe or PayPal, subscription only)
+
+- **Subscribe with Stripe — A$20/month:** live now — [subscribe safely on Stripe](https://buy.stripe.com/7sY14nbvdgUp8IebJM33W00) (pay only on Stripe checkout).
+- **Subscribe with PayPal — A$20/month:** checkout being set up by the owner (not live yet, no payment taken here).
+- Subscription only — no one-off purchase. Software package + app included; cancel any time with Stripe (or PayPal once live).
+- Pay only on Stripe or PayPal checkout — never by bank transfer, gift card or code. No card details are entered in this app.
+- PayPal subscription checkout is still being set up by the owner; the Stripe link above is the live checkout. Owner bank/tax setup stays inside Stripe/PayPal only — never in chat or this repo.
+
+
+
+## Permission and merging
+
+Ask first before using, copying or changing this package. Changes are pull-request only, need moelzy's approval, and only moelzy merges. All Rights Reserved — see LICENSE. This is an original Xgo demo/starter package with honest limits; it does not claim live services, real money handling or results it cannot prove. Buy/support via the Stripe link in the app where shown.
+
+## Add to your phone Home Screen
+
+Open this package's `index.html` in your phone browser, then use **Add to Home Screen** (iPhone Safari: Share button; Android Chrome: browser menu) to keep an Xgo shortcut with the rest of your apps. This is a browser shortcut, not an App Store or Google Play install: it opens the same page, needs the file or hosted page to stay where it is, and does not change the honest demo/starter limits above. It never asks for your password, card details or one-time codes.
+
+
+## Support
+
+See `SUPPORT.md` for how to get help, the honest demo/starter limits, and the permission-only contribution rules (ask first, pull request only, only moelzy merges).
+
+See `PRIVACY.md` for what stays on your device, the external checkout/link rules, and the honest demo/starter limits (ask first, pull request only, only moelzy merges).
+
+
+## Package picture
+
+Xgo Offline AI Starter uses the Xgo realistic professional v4 picture (deep navy/gold, adult presentation, no cartoon/kid look), embedded as the hero/guide picture in `index.html`. Image: AI-generated realistic picture — not a photograph. Honest limits: This page does not run AI itself.
